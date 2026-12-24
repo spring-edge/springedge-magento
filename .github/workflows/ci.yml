@@ -14,12 +14,16 @@ jobs:
     name: Magento ${{ matrix.magento }} (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Throwaway test shops: Magento pins some libraries that have advisories, and Composer would refuse them.
+      COMPOSER_NO_SECURITY_BLOCKING: '1'
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { magento: '2.4.7', php: '8.2', mysql: '8.0' }
-          - { magento: '2.4.8', php: '8.3', mysql: '8.4' }
+          - { magento: '2.4.7-p10', php: '8.2', mysql: '8.0' }
+          - { magento: '2.4.8-p5', php: '8.3', mysql: '8.4' }
+          - { magento: '2.4.9', php: '8.4', mysql: '8.4' }
     services:
       mysql:
         image: mysql:${{ matrix.mysql }}

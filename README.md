@@ -7,7 +7,7 @@ Free SMS and WhatsApp order updates for Magento 2 through [SpringEdge](https://w
 - **WhatsApp:** choose SMS, WhatsApp, or WhatsApp with SMS as a backup, for each message
 - **Safe sending:** messages go out in the background, never during checkout, and a message that may already have been sent is never repeated
 
-Needs Magento Open Source or Adobe Commerce 2.4.7 or 2.4.8 with PHP 8.2 or later, and Magento cron running.
+Needs Magento Open Source or Adobe Commerce 2.4.7, 2.4.8 or 2.4.9 with PHP 8.2 or later, and Magento cron running.
 
 ## Install
 
@@ -62,7 +62,7 @@ Templates with an image, video or document header are not supported.
 
 ## Tests
 
-The tests install real Magento 2.4.7 and 2.4.8, then place, pay, ship, refund and cancel orders against a mock SpringEdge API. See `.github/workflows/ci.yml`.
+The tests install real Magento 2.4.7, 2.4.8 and 2.4.9, then place, pay, ship, refund and cancel orders against a mock SpringEdge API. See `.github/workflows/ci.yml`.
 
 ## Support
 
