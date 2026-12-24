@@ -24,7 +24,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { magento: '2.4.7-p10', php: '8.2', mysql: '8.0' }
+          # Not p9/p10: the mirror never delivers their module-email 101.1.7-p9 file (24 Dec 2026).
+          - { magento: '2.4.7-p8', php: '8.2', mysql: '8.0' }
           - { magento: '2.4.8-p5', php: '8.3', mysql: '8.4' }
           - { magento: '2.4.9', php: '8.4', mysql: '8.4' }
     services:
