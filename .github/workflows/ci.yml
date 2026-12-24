@@ -17,6 +17,8 @@ jobs:
     env:
       # Throwaway test shops: Magento pins some libraries that have advisories, and Composer would refuse them.
       COMPOSER_NO_SECURITY_BLOCKING: '1'
+      COMPOSER_MAX_PARALLEL_HTTP: '6'
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
     strategy:
       fail-fast: false
       matrix:
@@ -48,8 +50,24 @@ jobs:
         with: { node-version: '22' }
       - name: Lint
         run: find module -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && composer validate --strict --working-dir=module
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ matrix.magento }}-${{ github.run_id }}
+          restore-keys: composer-${{ matrix.magento }}-
       - name: Get Magento
-        run: composer create-project --no-interaction --no-progress --repository-url=https://mirror.mage-os.org/ "magento/project-community-edition:${{ matrix.magento }}" magento
+        run: |
+          for try in 1 2 3 4; do
+            rm -rf magento
+            composer create-project --no-interaction --no-progress --repository-url=https://mirror.mage-os.org/ "magento/project-community-edition:${{ matrix.magento }}" magento && exit 0
+            sleep 20
+          done
+          exit 1
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ matrix.magento }}-${{ github.run_id }}
       - name: Add the module as customers get it (without tests)
         run: |
           mkdir package && git -C module archive HEAD | tar x -C package

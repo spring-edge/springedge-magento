@@ -50,6 +50,17 @@ $product->setTypeId('simple')->setAttributeSetId(4)->setWebsiteIds([1])->setName
     ->setStockData(['use_config_manage_stock' => 1, 'qty' => 100, 'is_in_stock' => 1]);
 $product = $om->get(\Magento\Catalog\Api\ProductRepositoryInterface::class)->save($product);
 
+$stock = function (int $qty) use ($om) {
+    $registry = $om->create(\Magento\CatalogInventory\Api\StockRegistryInterface::class);
+    $item = $registry->getStockItemBySku('KURTA-1');
+    $item->setQty($qty)->setIsInStock(true);
+    $registry->updateStockItemBySku('KURTA-1', $item);
+};
+$stock(100);
+foreach (['cataloginventory_stock', 'inventory', 'catalog_product_price'] as $indexer) {
+    $om->create(\Magento\Indexer\Model\Indexer::class)->load($indexer)->reindexAll();
+}
+
 $place = function (string $phone = '98765 43210', string $country = 'IN') use ($om): Order {
     $store = $om->get(\Magento\Store\Model\StoreManagerInterface::class)->getStore('default');
     $quote = $om->create(\Magento\Quote\Model\Quote::class);
@@ -252,12 +263,6 @@ check('WhatsApp sent after the wait, once', $again($row)['status'] === 'sent' &&
 $set('new/enabled', '0');
 $set('admin_low_stock/threshold', '5');
 mock('reset', []);
-$stock = function (int $qty) use ($om) {
-    $registry = $om->create(\Magento\CatalogInventory\Api\StockRegistryInterface::class);
-    $item = $registry->getStockItemBySku('KURTA-1');
-    $item->setQty($qty)->setIsInStock(true);
-    $registry->updateStockItemBySku('KURTA-1', $item);
-};
 $low = fn () => $om->create(LowStock::class)->execute();
 $low();
 check('enough stock: no alert', $rows("event = 'admin_low_stock'") === []);
