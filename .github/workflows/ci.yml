@@ -17,7 +17,8 @@ jobs:
     env:
       # Throwaway test shops: Magento pins some libraries that have advisories, and Composer would refuse them.
       COMPOSER_NO_SECURITY_BLOCKING: '1'
-      COMPOSER_MAX_PARALLEL_HTTP: '6'
+      COMPOSER_MAX_PARALLEL_HTTP: '4'
+      COMPOSER_IPRESOLVE: '4'
       COMPOSER_CACHE_DIR: /tmp/composer-cache
     strategy:
       fail-fast: false
@@ -57,7 +58,7 @@ jobs:
           restore-keys: composer-${{ matrix.magento }}-
       - name: Get Magento
         run: |
-          for try in 1 2 3 4; do
+          for try in 1 2 3 4 5 6 7 8; do
             rm -rf magento
             composer create-project --no-interaction --no-progress --repository-url=https://mirror.mage-os.org/ "magento/project-community-edition:${{ matrix.magento }}" magento && exit 0
             sleep 20

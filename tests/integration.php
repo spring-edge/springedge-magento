@@ -34,11 +34,10 @@ $db = $om->get(\Magento\Framework\App\ResourceConnection::class)->getConnection(
 $rows = fn (string $where = '1') => $db->fetchAll("SELECT * FROM springedge_sms_message WHERE $where ORDER BY entity_id");
 $events = fn (int $orderId) => array_column($rows("order_id = $orderId"), 'event');
 $texts = fn () => array_column(mock('sms'), 'text');
-$scope = $om->get(\Magento\Framework\App\Config\MutableScopeConfigInterface::class);
-$set = function (string $path, string $value) use ($scope) {
-    foreach ([['default', null], ['store', 'default'], ['store', 'admin']] as [$type, $code]) {
-        $scope->setValue("springedge_sms/$path", $value, $type, $code);
-    }
+$writer = $om->get(\Magento\Framework\App\Config\Storage\WriterInterface::class);
+$set = function (string $path, string $value) use ($om, $writer) {
+    $writer->save("springedge_sms/$path", $value);
+    $om->get(\Magento\Framework\App\Config\ScopeConfigInterface::class)->clean();
 };
 $run = fn () => $om->create(SendQueue::class)->execute();
 $history = fn (int $id) => implode("\n", $db->fetchCol("SELECT comment FROM sales_order_status_history WHERE parent_id = $id"));
