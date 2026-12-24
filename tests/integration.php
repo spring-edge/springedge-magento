@@ -71,8 +71,7 @@ $place = function (string $phone = '98765 43210', string $country = 'IN') use ($
         + ($country === 'US' ? ['region_id' => 43, 'region' => 'New York'] : ['region' => 'Karnataka', 'region_id' => 0]);
     $quote->getBillingAddress()->addData($address);
     $quote->getShippingAddress()->addData($address)->setCollectShippingRates(true)->setShippingMethod('flatrate_flatrate');
-    $quote->setPaymentMethod('checkmo');
-    $quote->getPayment()->importData(['method' => 'checkmo']);
+    $quote->getPayment()->setQuote($quote)->setMethod('checkmo');
     $quote->collectTotals();
     $om->get(\Magento\Quote\Api\CartRepositoryInterface::class)->save($quote);
     $order = $om->create(\Magento\Quote\Model\QuoteManagement::class)->submit($quote);
