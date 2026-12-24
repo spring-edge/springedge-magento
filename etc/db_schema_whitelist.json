@@ -1,0 +1,38 @@
+{
+    "springedge_sms_message": {
+        "column": {
+            "entity_id": true,
+            "dedupe_key": true,
+            "event": true,
+            "order_id": true,
+            "source_id": true,
+            "store_id": true,
+            "payload": true,
+            "status": true,
+            "attempts": true,
+            "available_at": true,
+            "channel": true,
+            "recipient": true,
+            "message_id": true,
+            "error": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "SPRINGEDGE_SMS_MESSAGE_STATUS_AVAILABLE_AT": true,
+            "SPRINGEDGE_SMS_MESSAGE_ORDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SPRINGEDGE_SMS_MESSAGE_DEDUPE_KEY": true
+        }
+    },
+    "springedge_sms_low_stock": {
+        "column": {
+            "product_id": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

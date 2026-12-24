@@ -1,0 +1,97 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  magento:
+    name: Magento ${{ matrix.magento }} (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { magento: '2.4.7', php: '8.2', mysql: '8.0' }
+          - { magento: '2.4.8', php: '8.3', mysql: '8.4' }
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: magento }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+      opensearch:
+        image: opensearchproject/opensearch:2.19.1
+        env: { discovery.type: single-node, DISABLE_SECURITY_PLUGIN: 'true', OPENSEARCH_JAVA_OPTS: '-Xms512m -Xmx512m' }
+        ports: ['9200:9200']
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: module }
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath, ctype, curl, dom, ftp, gd, intl, mbstring, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+          ini-values: memory_limit=-1
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Lint
+        run: find module -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null && composer validate --strict --working-dir=module
+      - name: Get Magento
+        run: composer create-project --no-interaction --no-progress --repository-url=https://mirror.mage-os.org/ "magento/project-community-edition:${{ matrix.magento }}" magento
+      - name: Add the module as customers get it (without tests)
+        run: |
+          mkdir package && git -C module archive HEAD | tar x -C package
+          test ! -e package/tests
+          cd magento
+          composer config repositories.springedge '{"type":"path","url":"../package","options":{"symlink":false,"versions":{"springedge/magento2-sms":"1.0.0"}}}'
+          composer require --no-interaction --no-progress springedge/magento2-sms:1.0.0
+      - name: Install Magento
+        working-directory: magento
+        run: |
+          mkdir -p app/etc/springedge_ci && cp ../module/tests/di.xml app/etc/springedge_ci/
+          bin/magento setup:install --db-host=127.0.0.1 --db-name=magento --db-user=root --db-password=root \
+            --base-url=http://localhost/ --backend-frontname=admin --search-engine=opensearch \
+            --opensearch-host=127.0.0.1 --opensearch-port=9200 --currency=INR --timezone=Asia/Kolkata \
+            --admin-firstname=CI --admin-lastname=CI --admin-email=ci@example.com --admin-user=ci --admin-password=ci-only-Pass1
+          bin/magento module:status SpringEdge_SMS | tee /dev/stderr | grep -qi enabled
+          bin/magento setup:db:status
+      - name: Settings and commands
+        working-directory: magento
+        run: |
+          node ../module/mock-server/server.mjs 8787 &
+          sleep 2
+          bin/magento config:set system/smtp/disable 1
+          bin/magento config:set general/store_information/name 'Asha Store'
+          bin/magento config:set springedge_sms/general/enabled 1
+          bin/magento config:set springedge_sms/general/api_key test-key
+          bin/magento config:set springedge_sms/general/sender SEDEMO
+          bin/magento config:set springedge_sms/general/wa_phone_number_id PNID-MOCK
+          bin/magento config:set springedge_sms/general/wa_waba_id WABA-MOCK
+          bin/magento cache:flush
+          bin/magento springedge:sms:check
+          bin/magento springedge:sms:send-test 9876543210 'Your OTP is 123456. Do not share it.'
+          ! bin/magento springedge:sms:send-test 9876543210 'Not a template'
+      - name: Orders, refunds, WhatsApp and stock alerts (mock SpringEdge API, nothing is sent)
+        working-directory: magento
+        run: php ../module/tests/integration.php
+      - name: Compile for production, and run by Magento cron
+        working-directory: magento
+        run: |
+          bin/magento setup:di:compile
+          bin/magento cron:run --group=default
+          mysql -h127.0.0.1 -uroot -proot magento -e "SELECT job_code, COUNT(*) FROM cron_schedule WHERE job_code LIKE 'springedge%' GROUP BY 1" | tee /dev/stderr | grep -q springedge_sms_send
+      - name: Settings page renders in the admin
+        working-directory: magento
+        run: php ../module/tests/settings-page.php
+      - name: Logs
+        if: failure()
+        working-directory: magento
+        run: tail -n 60 var/log/*.log || true

@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- CI only: copied to app/etc/springedge_ci/di.xml so the module talks to the mock server. -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="SpringEdge\MagentoSms\Model\ClientFactory">
+        <arguments>
+            <argument name="smsBaseUrl" xsi:type="string">http://127.0.0.1:8787/api</argument>
+            <argument name="whatsappBaseUrl" xsi:type="string">http://127.0.0.1:8787/v1</argument>
+        </arguments>
+    </type>
+</config>

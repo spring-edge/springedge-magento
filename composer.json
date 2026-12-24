@@ -1,0 +1,47 @@
+{
+    "name": "springedge/magento2-sms",
+    "description": "SpringEdge Messaging for Magento 2: order SMS and WhatsApp updates, admin alerts and DLT templates for India.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "keywords": [
+        "magento2",
+        "magento",
+        "sms",
+        "whatsapp",
+        "springedge",
+        "dlt",
+        "india",
+        "order-notifications"
+    ],
+    "homepage": "https://www.springedge.com/magento-sms-extension-module-free",
+    "authors": [
+        {
+            "name": "Spring Edge",
+            "email": "contact@springedge.com"
+        }
+    ],
+    "support": {
+        "email": "contact@springedge.com",
+        "issues": "https://github.com/spring-edge/springedge-magento/issues",
+        "source": "https://github.com/spring-edge/springedge-magento"
+    },
+    "require": {
+        "php": ">=8.2",
+        "magento/framework": "^103.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-catalog-inventory": "^100.4",
+        "magento/module-config": "^101.2",
+        "magento/module-cron": "^100.4",
+        "magento/module-sales": "^103.0",
+        "magento/module-store": "^101.1",
+        "springedge/springedge-php": "^1.0"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "SpringEdge\\MagentoSms\\": ""
+        }
+    }
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <springedge_sms>
+            <general>
+                <enabled>0</enabled>
+                <api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </general>
+            <new>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, your order {{order_id}} of {{total}} has been placed. - {{store_name}}</message>
+            </new>
+            <processing>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, your order {{order_id}} is being processed. - {{store_name}}</message>
+            </processing>
+            <shipped>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, your order {{order_id}} has been shipped. Tracking: {{tracking}} - {{store_name}}</message>
+            </shipped>
+            <delivered>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, your order {{order_id}} has been delivered. - {{store_name}}</message>
+            </delivered>
+            <cancelled>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, your order {{order_id}} has been cancelled. - {{store_name}}</message>
+            </cancelled>
+            <refunded>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Hi {{customer_name}}, a refund of {{refund_amount}} for order {{order_id}} has been processed. - {{store_name}}</message>
+            </refunded>
+            <admin_new>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>New order {{order_id}} of {{total}} from {{customer_name}}. - {{store_name}}</message>
+            </admin_new>
+            <admin_refund>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <message>Refund of {{refund_amount}} processed for order {{order_id}}. - {{store_name}}</message>
+            </admin_refund>
+            <admin_low_stock>
+                <enabled>0</enabled>
+                <channel>sms</channel>
+                <threshold>5</threshold>
+                <message>Low stock: {{sku}} has {{qty}} left ({{low_stock_count}} products low). - {{store_name}}</message>
+            </admin_low_stock>
+        </springedge_sms>
+    </default>
+</config>
