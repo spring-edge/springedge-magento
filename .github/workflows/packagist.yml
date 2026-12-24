@@ -1,0 +1,47 @@
+name: Install from Packagist
+
+# Run by hand after a release: installs the published package the way customers do.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSER_NO_SECURITY_BLOCKING: '1'
+      COMPOSER_MAX_PARALLEL_HTTP: '4'
+      COMPOSER_IPRESOLVE: '4'
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, ctype, curl, dom, ftp, gd, intl, mbstring, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+          ini-values: memory_limit=-1
+          coverage: none
+          tools: composer:v2
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/composer-cache
+          key: composer-2.4.9-published
+          restore-keys: composer-2.4.9-
+      - name: Get Magento
+        run: |
+          for try in 1 2 3 4 5; do
+            rm -rf magento
+            composer create-project --no-interaction --no-progress --repository-url=https://mirror.mage-os.org/ magento/project-community-edition:2.4.9 magento && exit 0
+            sleep 20
+          done
+          exit 1
+      - name: Install the published module
+        working-directory: magento
+        run: |
+          composer require --no-interaction --no-progress springedge/magento2-sms
+          composer show springedge/magento2-sms
+          php bin/magento module:enable --all
+          php bin/magento module:status SpringEdge_SMS
+          php bin/magento setup:di:compile
