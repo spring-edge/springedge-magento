@@ -39,7 +39,12 @@ $set = function (string $path, string $value) use ($om, $writer) {
     $writer->save("springedge_sms/$path", $value);
     $om->get(\Magento\Framework\App\Config\ScopeConfigInterface::class)->clean();
 };
-$run = fn () => $om->create(SendQueue::class)->execute();
+// Real cron is a new process each time, so give every run its own order repositories (they cache what they load).
+$run = fn () => $om->create(SendQueue::class, ['sender' => $om->create(\SpringEdge\MagentoSms\Model\Sender::class, [
+    'orders' => $om->create(\Magento\Sales\Api\OrderRepositoryInterface::class),
+    'shipments' => $om->create(\Magento\Sales\Api\ShipmentRepositoryInterface::class),
+    'creditmemos' => $om->create(\Magento\Sales\Api\CreditmemoRepositoryInterface::class),
+])])->execute();
 $history = fn (int $id) => implode("\n", $db->fetchCol("SELECT comment FROM sales_order_status_history WHERE parent_id = $id"));
 
 // ---- catalogue
